@@ -1,11 +1,65 @@
-[gd_scene format=3 uid="uid://dfbaci3dfs0q3"]
+[gd_scene format=4 uid="uid://dfbaci3dfs0q3"]
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_msmxf"]
-distance = -236.0
+[ext_resource type="Texture2D" uid="uid://b37nvhrrv52sf" path="res://Sprites/Tiles/UndergroundTile-Sheet.png" id="1_o6pxs"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d3n4i"]
+texture = ExtResource("1_o6pxs")
+0:0/size_in_atlas = Vector2i(2, 2)
+0:0/next_alternative_id = 2
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:0/size_in_atlas = Vector2i(2, 2)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+4:0/size_in_atlas = Vector2i(2, 2)
+4:0/0 = 0
+4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+6:0/size_in_atlas = Vector2i(2, 2)
+6:0/0 = 0
+6:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+6:2/size_in_atlas = Vector2i(2, 2)
+6:2/0 = 0
+6:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+4:2/size_in_atlas = Vector2i(2, 2)
+4:2/0 = 0
+4:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:2/size_in_atlas = Vector2i(2, 2)
+2:2/0 = 0
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+0:2/size_in_atlas = Vector2i(2, 2)
+0:2/0 = 0
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+0:4/size_in_atlas = Vector2i(2, 2)
+0:4/0 = 0
+0:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:4/size_in_atlas = Vector2i(2, 2)
+2:4/0 = 0
+2:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+6:4/size_in_atlas = Vector2i(2, 2)
+6:4/0 = 0
+6:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+6:6/size_in_atlas = Vector2i(2, 2)
+6:6/0 = 0
+6:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+4:6/size_in_atlas = Vector2i(2, 2)
+4:6/0 = 0
+4:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:6/size_in_atlas = Vector2i(2, 2)
+2:6/0 = 0
+2:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+0:6/size_in_atlas = Vector2i(2, 2)
+0:6/0 = 0
+0:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+4:4/size_in_atlas = Vector2i(2, 2)
+4:4/0 = 0
+4:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+
+[sub_resource type="TileSet" id="TileSet_msmxf"]
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_d3n4i")
 
 [node name="Level0" type="Node2D" unique_id=707927320]
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=883771448]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=2093647817]
-shape = SubResource("WorldBoundaryShape2D_msmxf")
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=4914872]
+tile_map_data = PackedByteArray("AAAHAAwAAAACAAAAAAAJAAwAAAACAAAAAAALAAwAAAACAAAAAAANAAwAAAACAAAAAAAHAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAALAA4AAAAAAAAAAAANAA4AAAAAAAAAAAAFAAoAAAAEAAAAAAAFAAgAAAAEAAAAAAAFAAYAAAAEAAAAAAAFAAwAAAAAAAAAAAAFAA4AAAAAAAAAAAADAA4AAAAAAAAAAAADAAwAAAAAAAAAAAADAAoAAAAAAAAAAAADAAgAAAAAAAAAAAADAAYAAAAAAAAAAAABAAoAAAAAAAAAAAAPAAwAAAACAAAAAAAPAA4AAAAAAAAAAAA=")
+tile_set = SubResource("TileSet_msmxf")

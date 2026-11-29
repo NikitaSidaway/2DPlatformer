@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bn1huwmm03fd"]
 
 [ext_resource type="Script" uid="uid://ccuqswmuslajg" path="res://main_menu.gd" id="1_06t4h"]
+[ext_resource type="Texture2D" uid="uid://dkxgi1b3claar" path="res://Sprites/pixil-frame-0 (4).png" id="2_7vrkn"]
 
 [node name="MainMenu" type="Control" unique_id=841229817]
 layout_mode = 3
@@ -12,45 +13,24 @@ grow_vertical = 2
 script = ExtResource("1_06t4h")
 
 [node name="PlayButton" type="Button" parent="." unique_id=1995931906]
+self_modulate = Color(1, 1, 1, 0)
 layout_mode = 0
-offset_left = 184.0
-offset_top = 123.0
-offset_right = 304.0
-offset_bottom = 154.0
-text = "NEW GAME"
-
-[node name="LevelSelectorButton" type="Button" parent="." unique_id=1102425048]
-layout_mode = 0
-offset_left = 184.0
-offset_top = 157.0
-offset_right = 304.0
-offset_bottom = 188.0
-text = "LEVEL SELECT"
-
-[node name="CreditsButton" type="Button" parent="." unique_id=153469401]
-layout_mode = 0
-offset_left = 184.0
-offset_top = 191.0
-offset_right = 304.0
-offset_bottom = 222.0
-text = "CREDITS"
+offset_left = 79.0
+offset_top = 49.0
+offset_right = 407.0
+offset_bottom = 99.0
 
 [node name="ExitButton" type="Button" parent="." unique_id=1843158296]
+self_modulate = Color(1, 1, 1, 0)
 layout_mode = 0
-offset_left = 184.0
-offset_top = 225.0
-offset_right = 304.0
-offset_bottom = 256.0
-text = "EXIT"
+offset_left = 93.0
+offset_top = 166.0
+offset_right = 409.0
+offset_bottom = 225.0
 
-[node name="GameName" type="TextEdit" parent="." unique_id=1811928468]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 24.0
-offset_right = 382.0
-offset_bottom = 99.0
-theme_override_font_sizes/font_size = 46
-text = "GAME TITLE"
+[node name="PixilFrame0(4)" type="Sprite2D" parent="." unique_id=63049418]
+position = Vector2(240, 135)
+texture = ExtResource("2_7vrkn")
 
 [connection signal="pressed" from="PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="ExitButton" to="." method="_on_exit_button_pressed"]
