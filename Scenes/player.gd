@@ -1,6 +1,9 @@
 extends CharacterBody2D
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
+signal health_changed(current_health: int, max_health: int)
+signal player_died
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 const SPEED = 192
 const JUMP_VELOCITY = -256
@@ -8,9 +11,71 @@ const DASH_SPEED = 400
 const DASH_DURATION = 0.2 
 const DASH_COOLDOWN = 0.5 
 
+@export var max_health: int = 100
+var current_health: int = 100
+var is_invulnerable: bool = false
+@export var invulnerability_duration: float = 1.0
+
 var is_dashing: bool = false
 var can_dash: bool = true
 var dash_direction: float = 0.0
+
+func _ready() -> void:
+	_ensure_references()
+	add_to_group("player")
+	current_health = max_health
+
+func _ensure_references() -> void:
+	if sprite == null and has_node("AnimatedSprite2D"):
+		sprite = $AnimatedSprite2D
+
+func take_damage(amount: int) -> void:
+	if is_invulnerable or current_health <= 0:
+		return
+	
+	current_health = clampi(current_health - amount, 0, max_health)
+	health_changed.emit(current_health, max_health)
+	
+	if current_health <= 0:
+		die()
+	else:
+		start_invulnerability()
+
+func start_invulnerability() -> void:
+	_ensure_references()
+	is_invulnerable = true
+	if sprite:
+		var tween := create_tween()
+		if tween:
+			for i in range(4):
+				tween.tween_property(sprite, "modulate", Color(1.0, 0.2, 0.2, 0.6), 0.12)
+				tween.tween_property(sprite, "modulate", Color.WHITE, 0.12)
+			tween.tween_callback(func():
+				if is_instance_valid(sprite):
+					sprite.modulate = Color.WHITE
+				is_invulnerable = false
+			)
+			return
+		else:
+			sprite.modulate = Color(1.0, 0.3, 0.3, 0.6)
+	
+	get_tree().create_timer(invulnerability_duration).timeout.connect(func():
+		if is_instance_valid(sprite):
+			sprite.modulate = Color.WHITE
+		is_invulnerable = false
+	)
+
+func die() -> void:
+	velocity = Vector2.ZERO
+	player_died.emit()
+
+func reset_health() -> void:
+	_ensure_references()
+	current_health = max_health
+	is_invulnerable = false
+	if is_instance_valid(sprite):
+		sprite.modulate = Color.WHITE
+	health_changed.emit(current_health, max_health)
 
 func start_dash() -> void:
 	is_dashing = true
