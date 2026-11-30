@@ -29,6 +29,8 @@ func _ready() -> void:
 			player.health_changed.connect(_on_player_health_changed)
 		if not player.player_died.is_connected(_on_player_died):
 			player.player_died.connect(_on_player_died)
+		if not player.super_kick_cooldown_updated.is_connected(_on_super_kick_cooldown_updated):
+			player.super_kick_cooldown_updated.connect(_on_super_kick_cooldown_updated)
 	
 	# Setup HUD and PauseMenu references
 	_ensure_ui_nodes()
@@ -127,6 +129,11 @@ func _on_player_health_changed(current: int, max_hp: int) -> void:
 	if is_instance_valid(hud):
 		hud.update_health(current, max_hp)
 
+func _on_super_kick_cooldown_updated(time_left: float, total_cooldown: float) -> void:
+	_ensure_ui_nodes()
+	if is_instance_valid(hud) and hud.has_method("update_super_kick_cooldown"):
+		hud.update_super_kick_cooldown(time_left, total_cooldown)
+
 func _on_player_died() -> void:
 	# Cleanly reset level and player state
 	_restart_gameplay()
@@ -145,6 +152,8 @@ func _restart_gameplay() -> void:
 	_ensure_ui_nodes()
 	if is_instance_valid(hud):
 		hud.update_health(player.current_health, player.max_health)
+		if hud.has_method("reset_cooldowns"):
+			hud.reset_cooldowns()
 
 func _on_pause_main_menu_pressed() -> void:
 	# Unpause tree
@@ -158,6 +167,8 @@ func _on_pause_main_menu_pressed() -> void:
 		pause_menu.hide()
 	if is_instance_valid(hud):
 		hud.hide()
+		if hud.has_method("reset_cooldowns"):
+			hud.reset_cooldowns()
 		
 	# Unload active level from LevelHolder
 	_clear_container(level_holder)

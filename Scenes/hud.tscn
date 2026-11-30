@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://c7k2h6x5m8y4w"]
 
 [ext_resource type="Script" path="res://Scenes/hud.gd" id="1_hudgd"]
+[ext_resource type="Texture2D" uid="uid://btrjnw43txhcn" path="res://Sprites/UI/icon_kick.png" id="2_kick"]
+[ext_resource type="Texture2D" uid="uid://c8afti6mmqy4a" path="res://Sprites/UI/icon_super_kick.png" id="3_super"]
+[ext_resource type="FontFile" path="res://Fonts/Kenney_Mini.ttf" id="4_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.109804, 0.117647, 0.14902, 0.882353)
@@ -9,27 +12,32 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.27451, 0.301961, 0.376471, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-expand_margin_left = 1.0
-expand_margin_top = 1.0
-expand_margin_right = 1.0
-expand_margin_bottom = 1.0
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
 bg_color = Color(0.2, 0.82, 0.35, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27451, 0.301961, 0.376471, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
+bg_color = Color(0.109804, 0.117647, 0.14902, 0.882353)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27451, 0.301961, 0.376471, 1)
+anti_aliasing = false
 
 [node name="HUD" type="CanvasLayer" unique_id=987123456]
 layer = 10
 script = ExtResource("1_hudgd")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=987123457]
+texture_filter = 1
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 98.0
@@ -52,11 +60,129 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 8
 text = "100 / 100"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AbilityContainer" type="HBoxContainer" parent="." unique_id=987123472]
+texture_filter = 1
+offset_left = 8.0
+offset_top = 23.0
+offset_right = 98.0
+offset_bottom = 43.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="KickSlot" type="PanelContainer" parent="AbilityContainer" unique_id=987123473]
+custom_minimum_size = Vector2(32, 18)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="Margin" type="MarginContainer" parent="AbilityContainer/KickSlot" unique_id=987123474]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_right = 3
+theme_override_constants/margin_bottom = 1
+
+[node name="HBox" type="HBoxContainer" parent="AbilityContainer/KickSlot/Margin" unique_id=987123475]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="KickIcon" type="TextureRect" parent="AbilityContainer/KickSlot/Margin/HBox" unique_id=987123476]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_kick")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeyBadge" type="Label" parent="AbilityContainer/KickSlot/Margin/HBox" unique_id=987123477]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+text = "J"
+vertical_alignment = 1
+
+[node name="SuperKickSlot" type="PanelContainer" parent="AbilityContainer" unique_id=987123478]
+custom_minimum_size = Vector2(32, 18)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="Margin" type="MarginContainer" parent="AbilityContainer/SuperKickSlot" unique_id=987123479]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_right = 3
+theme_override_constants/margin_bottom = 1
+
+[node name="HBox" type="HBoxContainer" parent="AbilityContainer/SuperKickSlot/Margin" unique_id=987123480]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="IconContainer" type="Control" parent="AbilityContainer/SuperKickSlot/Margin/HBox" unique_id=987123481]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SuperKickIcon" type="TextureRect" parent="AbilityContainer/SuperKickSlot/Margin/HBox/IconContainer" unique_id=987123482]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_super")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CooldownOverlay" type="ColorRect" parent="AbilityContainer/SuperKickSlot/Margin/HBox/IconContainer" unique_id=987123483]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.04, 0.06, 0.65)
+
+[node name="CooldownLabel" type="Label" parent="AbilityContainer/SuperKickSlot/Margin/HBox/IconContainer" unique_id=987123484]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyBadge" type="Label" parent="AbilityContainer/SuperKickSlot/Margin/HBox" unique_id=987123485]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+text = "K"
 vertical_alignment = 1

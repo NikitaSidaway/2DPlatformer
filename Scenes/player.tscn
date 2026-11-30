@@ -87,6 +87,9 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_81kxy"]
 size = Vector2(17, 20)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kick"]
+size = Vector2(22, 18)
+
 [node name="Player" type="CharacterBody2D" unique_id=1409409927 groups=["player"]]
 script = ExtResource("1_cvnsp")
 
@@ -99,3 +102,12 @@ frame_progress = 0.2983948
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=863483148]
 position = Vector2(8.5, -10)
 shape = SubResource("RectangleShape2D_81kxy")
+
+[node name="KickHitbox" type="Area2D" parent="." unique_id=987123470]
+position = Vector2(24, -10)
+collision_layer = 0
+collision_mask = 1
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KickHitbox" unique_id=987123471]
+shape = SubResource("RectangleShape2D_kick")
