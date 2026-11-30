@@ -1,4 +1,4 @@
-extends Control
+extends CanvasLayer
 
 @onready var health_bar: ProgressBar = $MarginContainer/HealthBar
 @onready var hp_label: Label = $MarginContainer/HealthBar/HPLabel

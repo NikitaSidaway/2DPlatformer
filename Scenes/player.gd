@@ -44,26 +44,30 @@ func take_damage(amount: int) -> void:
 func start_invulnerability() -> void:
 	_ensure_references()
 	is_invulnerable = true
+	
+	# Single quick modulate flash (~0.18s) to red and smoothly back to normal
 	if sprite:
 		var tween := create_tween()
 		if tween:
-			for i in range(4):
-				tween.tween_property(sprite, "modulate", Color(1.0, 0.2, 0.2, 0.6), 0.12)
-				tween.tween_property(sprite, "modulate", Color.WHITE, 0.12)
+			sprite.modulate = Color(1.0, 0.2, 0.2, 0.6)
+			tween.tween_property(sprite, "modulate", Color.WHITE, 0.18)
 			tween.tween_callback(func():
 				if is_instance_valid(sprite):
 					sprite.modulate = Color.WHITE
-				is_invulnerable = false
 			)
-			return
 		else:
-			sprite.modulate = Color(1.0, 0.3, 0.3, 0.6)
+			sprite.modulate = Color(1.0, 0.2, 0.2, 0.6)
+			get_tree().create_timer(0.18).timeout.connect(func():
+				if is_instance_valid(sprite):
+					sprite.modulate = Color.WHITE
+			)
 	
-	get_tree().create_timer(invulnerability_duration).timeout.connect(func():
-		if is_instance_valid(sprite):
-			sprite.modulate = Color.WHITE
-		is_invulnerable = false
-	)
+	# Keep the full 1.0-second invulnerability cooldown active
+	var tree := get_tree()
+	if tree:
+		tree.create_timer(invulnerability_duration).timeout.connect(func():
+			is_invulnerable = false
+		)
 
 func die() -> void:
 	velocity = Vector2.ZERO

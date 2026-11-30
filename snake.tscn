@@ -1,27 +1,19 @@
-[gd_scene format=3 uid="uid://bir53eambwdn8"]
+[gd_scene format=3 uid="uid://bp620x6xcyxdo"]
 
-[ext_resource type="Script" path="res://Scenes/enemy.gd" id="1_enemy_gd"]
-[ext_resource type="Texture2D" uid="uid://4ogbcjlc7vu0" path="res://Sprites/Snake1.png" id="1_olj5u"]
-[ext_resource type="Texture2D" uid="uid://dafkimeky2bwj" path="res://Sprites/Snake2.png" id="2_dw1s1"]
-[ext_resource type="Texture2D" uid="uid://2c8ahwsem7ha" path="res://Sprites/Snake3.png" id="3_ej4wj"]
-[ext_resource type="Texture2D" uid="uid://bqiko132c8ngr" path="res://Sprites/Snake4.png" id="4_xox5r"]
+[ext_resource type="Script" uid="uid://cvr7u6duhk0ye" path="res://Scenes/enemy.gd" id="1_enemy_gd"]
+[ext_resource type="Texture2D" uid="uid://2c8ahwsem7ha" path="res://Sprites/Snake/Snake3.png" id="3_ej4wj"]
+[ext_resource type="Texture2D" uid="uid://bqiko132c8ngr" path="res://Sprites/Snake/Snake4.png" id="4_xox5r"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_cqxdr"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_olj5u")
-}, {
-"duration": 1.0,
-"texture": ExtResource("2_dw1s1")
+"texture": ExtResource("4_xox5r")
 }, {
 "duration": 1.0,
 "texture": ExtResource("3_ej4wj")
-}, {
-"duration": 1.0,
-"texture": ExtResource("4_xox5r")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack",
 "speed": 8.0
 }, {
@@ -29,7 +21,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("4_xox5r")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }]
@@ -43,9 +35,7 @@ radius = 180.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_atk"]
 size = Vector2(36, 28)
 
-[node name="Snake" type="CharacterBody2D" groups=["enemy"] unique_id=880340951]
-collision_layer = 1
-collision_mask = 1
+[node name="Snake" type="CharacterBody2D" unique_id=880340951 groups=["enemy"]]
 script = ExtResource("1_enemy_gd")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=799370776]
@@ -59,7 +49,6 @@ shape = SubResource("RectangleShape2D_msmxf")
 
 [node name="DetectionArea" type="Area2D" parent="." unique_id=2147247506]
 collision_layer = 0
-collision_mask = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=2147247507]
 position = Vector2(0, -14)
@@ -67,7 +56,6 @@ shape = SubResource("CircleShape2D_detect")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=2147247508]
 collision_layer = 0
-collision_mask = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=2147247509]
 position = Vector2(0, -14)

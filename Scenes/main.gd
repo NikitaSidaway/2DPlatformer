@@ -4,6 +4,8 @@ extends Node2D
 @onready var level_holder: Node2D = $LevelHolder
 @onready var player: CharacterBody2D = $Player
 @onready var camera: Camera2D = $Camera2D
+@onready var hud: CanvasLayer = $HUD
+@onready var pause_menu: CanvasLayer = $PauseMenu
 
 @onready var music_player: AudioStreamPlayer = $AudioManager/MusicPlayer
 @onready var sfx_player: AudioStreamPlayer2D = $AudioManager/SFXPlayer
@@ -14,42 +16,75 @@ extends Node2D
 
 var cutscene_scene: PackedScene = preload("res://Scenes/cutscene.tscn")
 var level_0_scene: PackedScene = preload("res://Levels/level_0.tscn")
+var main_menu_scene: PackedScene = preload("res://main_menu.tscn")
 var hud_scene: PackedScene = preload("res://Scenes/hud.tscn")
-var hud: Control = null
+var pause_menu_scene: PackedScene = preload("res://Scenes/pause_menu.tscn")
 
 func _ready() -> void:
 	# 1. Disable player movement and hide sprite during initial menu phase
-	player.hide()
-	player.set_physics_process(false)
+	if is_instance_valid(player):
+		player.hide()
+		player.set_physics_process(false)
+		if not player.health_changed.is_connected(_on_player_health_changed):
+			player.health_changed.connect(_on_player_health_changed)
+		if not player.player_died.is_connected(_on_player_died):
+			player.player_died.connect(_on_player_died)
 	
-	# Setup HUD reference
-	if ui.has_node("HUD"):
-		hud = ui.get_node("HUD")
+	# Setup HUD and PauseMenu references
+	_ensure_ui_nodes()
+	if hud:
 		hud.hide()
-	
-	# Connect player signals for health and death
-	player.health_changed.connect(_on_player_health_changed)
-	player.player_died.connect(_on_player_died)
+	if pause_menu:
+		pause_menu.hide()
+		if not pause_menu.main_menu_pressed.is_connected(_on_pause_main_menu_pressed):
+			pause_menu.main_menu_pressed.connect(_on_pause_main_menu_pressed)
 	
 	if menu_music:
 		play_music(menu_music)
 		
 	# 2. Connect MainMenu signal if present inside UI
+	_connect_main_menu_if_present()
+
+func _ensure_ui_nodes() -> void:
+	if hud == null:
+		if has_node("HUD"):
+			hud = $HUD
+		elif ui.has_node("HUD"):
+			hud = ui.get_node("HUD")
+	if pause_menu == null:
+		if has_node("PauseMenu"):
+			pause_menu = $PauseMenu
+		elif ui.has_node("PauseMenu"):
+			pause_menu = ui.get_node("PauseMenu")
+
+func _connect_main_menu_if_present() -> void:
 	if ui.has_node("MainMenu"):
 		var main_menu = ui.get_node("MainMenu")
-		if main_menu.has_signal("play_pressed"):
+		if main_menu.has_signal("play_pressed") and not main_menu.play_pressed.is_connected(_on_play_pressed):
 			main_menu.play_pressed.connect(_on_play_pressed)
 
 func _physics_process(_delta: float) -> void:
-	# Smoothly track player with camera during gameplay
-	if player.visible:
+	# Smoothly track player with camera during gameplay (only when unpaused and visible)
+	if is_instance_valid(player) and player.visible and not get_tree().paused:
 		camera.position = camera.position.lerp(player.position, 0.1)
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Pause toggle during active gameplay (only when player is active/visible, not in MainMenu or Cutscene)
+	if event.is_action_pressed("Escape") or event.is_action_pressed("ui_cancel"):
+		if is_instance_valid(player) and player.visible and not get_tree().paused:
+			_ensure_ui_nodes()
+			if is_instance_valid(pause_menu):
+				get_viewport().set_input_as_handled()
+				pause_menu.pause()
 
 # --- SCENE TRANSITIONS ---
 
 func _on_play_pressed() -> void:
+	_ensure_ui_nodes()
 	if hud:
 		hud.hide()
+	if pause_menu:
+		pause_menu.hide()
 		
 	# Clear Main Menu UI
 	_clear_container(ui)
@@ -77,19 +112,18 @@ func _on_cutscene_finished(cutscene_node: Node) -> void:
 	camera.position = player.position
 	
 	# Ensure HUD is active and visible
-	if not is_instance_valid(hud):
-		if ui.has_node("HUD"):
-			hud = ui.get_node("HUD")
-		else:
-			hud = hud_scene.instantiate()
-			ui.add_child(hud)
-	hud.show()
-	hud.update_health(player.current_health, player.max_health)
+	_ensure_ui_nodes()
+	if hud:
+		hud.show()
+		hud.update_health(player.current_health, player.max_health)
+	if pause_menu:
+		pause_menu.hide()
 	
 	if unsettling_music:
 		play_music(unsettling_music)
 
 func _on_player_health_changed(current: int, max_hp: int) -> void:
+	_ensure_ui_nodes()
 	if is_instance_valid(hud):
 		hud.update_health(current, max_hp)
 
@@ -108,13 +142,46 @@ func _restart_gameplay() -> void:
 	player.reset_health()
 	camera.position = player.position
 	
+	_ensure_ui_nodes()
 	if is_instance_valid(hud):
 		hud.update_health(player.current_health, player.max_health)
 
+func _on_pause_main_menu_pressed() -> void:
+	# Unpause tree
+	var tree := get_tree()
+	if tree:
+		tree.paused = false
+	
+	# Hide in-game UI
+	_ensure_ui_nodes()
+	if is_instance_valid(pause_menu):
+		pause_menu.hide()
+	if is_instance_valid(hud):
+		hud.hide()
+		
+	# Unload active level from LevelHolder
+	_clear_container(level_holder)
+	
+	# Hide and disable player, reset state & camera
+	player.hide()
+	player.set_physics_process(false)
+	player.reset_health()
+	player.position = Vector2(234, 122)
+	camera.position = Vector2(240, 135)
+	
+	# Restore MainMenu inside UI
+	_clear_container(ui)
+	var main_menu = main_menu_scene.instantiate()
+	ui.add_child(main_menu)
+	if main_menu.has_signal("play_pressed"):
+		main_menu.play_pressed.connect(_on_play_pressed)
+		
+	# Reset music to menu_music
+	if menu_music:
+		play_music(menu_music)
+
 func _clear_container(container: Node) -> void:
 	for child in container.get_children():
-		if child == hud or child.name == "HUD":
-			continue
 		child.queue_free()
 
 # --- GLOBAL AUDIO MANAGEMENT ---

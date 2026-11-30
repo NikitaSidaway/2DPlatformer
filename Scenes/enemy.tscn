@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://bir53eambwdn8"]
 
-[ext_resource type="Script" path="res://Scenes/enemy.gd" id="1_enemy_gd"]
-[ext_resource type="Texture2D" uid="uid://4ogbcjlc7vu0" path="res://Sprites/Snake1.png" id="1_olj5u"]
-[ext_resource type="Texture2D" uid="uid://dafkimeky2bwj" path="res://Sprites/Snake2.png" id="2_dw1s1"]
-[ext_resource type="Texture2D" uid="uid://2c8ahwsem7ha" path="res://Sprites/Snake3.png" id="3_ej4wj"]
-[ext_resource type="Texture2D" uid="uid://bqiko132c8ngr" path="res://Sprites/Snake4.png" id="4_xox5r"]
+[ext_resource type="Script" uid="uid://cvr7u6duhk0ye" path="res://Scenes/enemy.gd" id="1_enemy_gd"]
+[ext_resource type="Texture2D" uid="uid://4ogbcjlc7vu0" path="res://Sprites/Snake/Snake1.png" id="1_olj5u"]
+[ext_resource type="Texture2D" uid="uid://dafkimeky2bwj" path="res://Sprites/Snake/Snake2.png" id="2_dw1s1"]
+[ext_resource type="Texture2D" uid="uid://2c8ahwsem7ha" path="res://Sprites/Snake/Snake3.png" id="3_ej4wj"]
+[ext_resource type="Texture2D" uid="uid://bqiko132c8ngr" path="res://Sprites/Snake/Snake4.png" id="4_xox5r"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_cqxdr"]
 animations = [{
