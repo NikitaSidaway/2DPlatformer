@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://0jkgxu4shui"]
+
+[ext_resource type="Script" uid="uid://dwdl3nat1xaj" path="res://fireball.gd" id="1_ne4qj"]
+[ext_resource type="Texture2D" uid="uid://g6ua5ah1qf1u" path="res://Sprites/Player/PlayerFlameFinal/FlameGained1.png" id="2_hcgvv"]
+[ext_resource type="Texture2D" uid="uid://6ojfduhw4evb" path="res://Sprites/Player/PlayerFlameFinal/FlameGained2.png" id="3_cpagb"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_5pv64"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_hcgvv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_cpagb")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 4.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_xnqtn"]
+
+[node name="Fireball" type="Area2D" unique_id=754142609]
+script = ExtResource("1_ne4qj")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1507124433]
+sprite_frames = SubResource("SpriteFrames_5pv64")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=599965768]
+shape = SubResource("CircleShape2D_xnqtn")

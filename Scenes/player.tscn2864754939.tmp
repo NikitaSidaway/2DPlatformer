@@ -1,0 +1,172 @@
+[gd_scene format=3 uid="uid://ebiigexhfwt5"]
+
+[ext_resource type="Script" uid="uid://dmn1v6d4mwqrb" path="res://Scenes/player.gd" id="1_cvnsp"]
+[ext_resource type="Texture2D" uid="uid://c87nq2oh5svd8" path="res://Sprites/PlayerDraft6Running.png" id="1_v0iea"]
+[ext_resource type="Texture2D" uid="uid://cgsoiqxigex37" path="res://Sprites/Player/PlayerGaining/PlayerGaining1.png" id="2_fs7ks"]
+[ext_resource type="Texture2D" uid="uid://psf4g7uti44j" path="res://Sprites/Player/PlayerNormal/PlayerJump2.png" id="3_gymyn"]
+[ext_resource type="Texture2D" uid="uid://xvk18da73fwx" path="res://Sprites/Player/PlayerGaining/PlayerGaining2.png" id="3_l6n3p"]
+[ext_resource type="Texture2D" uid="uid://dun45ve7vwci7" path="res://Sprites/Player/PlayerGaining/PlayerGaining3.png" id="4_olqyp"]
+[ext_resource type="Texture2D" uid="uid://bssbg0g2240r2" path="res://Sprites/Player/PlayerNormal/PlayerJumpUp.png" id="4_pu2lt"]
+[ext_resource type="Texture2D" uid="uid://cab2aux3rqxj" path="res://Sprites/Player/PlayerNormal/PlayerKick.png" id="5_ukyrk"]
+[ext_resource type="Texture2D" uid="uid://dhemihumycl0h" path="res://Sprites/Player/PlayerGained/PlayerGainedDash.png" id="5_wpjfl"]
+[ext_resource type="Texture2D" uid="uid://djkv63rdabfka" path="res://Sprites/Player/PlayerNormal/PlayerKickStrong.png" id="6_7dp3o"]
+[ext_resource type="Texture2D" uid="uid://cwxnpx4nlrhee" path="res://Sprites/Player/PlayerGained/PlayerGainedWalk1.png" id="6_bi64h"]
+[ext_resource type="Texture2D" uid="uid://bfda0br5amwln" path="res://Sprites/Player/PlayerGained/PlayerGainedWalk3.png" id="7_2ijsl"]
+[ext_resource type="Texture2D" uid="uid://cacb0240xuyd3" path="res://Sprites/Player/PlayerNormal/PlayerDash.png" id="7_h4iuc"]
+[ext_resource type="Texture2D" uid="uid://2vx2nhu3u1ld" path="res://Sprites/Player/PlayerNormal/PlayerWalk1.png" id="8_fd4e3"]
+[ext_resource type="Texture2D" uid="uid://7c2g00pfkunw" path="res://Sprites/Player/PlayerGained/PlayerGainedWalk2.png" id="8_p1odr"]
+[ext_resource type="Texture2D" uid="uid://j2h243hx3nxe" path="res://Sprites/Player/PlayerGained/PlayerGainedWalk4.png" id="9_0gysh"]
+[ext_resource type="Texture2D" uid="uid://cjtclv8dp3tif" path="res://Sprites/Player/PlayerNormal/PlayerWalk2.png" id="9_qqcod"]
+[ext_resource type="Texture2D" uid="uid://cumh7iggstbml" path="res://Sprites/Player/PlayerNormal/PlayerWalk3.png" id="10_igrcy"]
+[ext_resource type="Texture2D" uid="uid://dxyn0nabuqf87" path="res://Sprites/Player/PlayerNormal/PlayerWalk4.png" id="11_fs7ks"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1ek2"]
+atlas = ExtResource("1_v0iea")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cqxdr"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_wpjfl")
+}],
+"loop": 1,
+"name": &"Superdash",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_bi64h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_2ijsl")
+}],
+"loop": 1,
+"name": &"Superidle",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_bi64h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_p1odr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_2ijsl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_0gysh")
+}],
+"loop": 1,
+"name": &"Superwalk",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_fs7ks")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_l6n3p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_olqyp")
+}],
+"loop": 1,
+"name": &"crouch",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1ek2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_igrcy")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_gymyn")
+}],
+"loop": 1,
+"name": &"jumpdown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_pu2lt")
+}],
+"loop": 1,
+"name": &"jumpup",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_ukyrk")
+}],
+"loop": 1,
+"name": &"kick",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_7dp3o")
+}],
+"loop": 1,
+"name": &"kick strong",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_h4iuc")
+}],
+"loop": 1,
+"name": &"rolling",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_fd4e3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_qqcod")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_igrcy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_fs7ks")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 7.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_81kxy"]
+size = Vector2(17, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kick"]
+size = Vector2(22, 18)
+
+[node name="Player" type="CharacterBody2D" unique_id=1409409927 groups=["player"]]
+script = ExtResource("1_cvnsp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=151021854]
+position = Vector2(9, -16)
+sprite_frames = SubResource("SpriteFrames_cqxdr")
+animation = &"crouch"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=863483148]
+position = Vector2(8.5, -10)
+shape = SubResource("RectangleShape2D_81kxy")
+
+[node name="KickHitbox" type="Area2D" parent="." unique_id=987123470]
+position = Vector2(24, -10)
+collision_layer = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KickHitbox" unique_id=987123471]
+shape = SubResource("RectangleShape2D_kick")

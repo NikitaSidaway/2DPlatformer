@@ -25,6 +25,8 @@ const SUPER_KICK_DURATION: float = 0.28
 const SUPER_KICK_DAMAGE: int = 60
 const SUPER_KICK_KNOCKBACK: float = 320.0
 
+var held_fireball: Area2D = null
+
 @export var max_health: int = 100
 var current_health: int = 100
 var is_invulnerable: bool = false
@@ -41,6 +43,13 @@ var _current_attack_damage: int = 0
 var _current_attack_knockback: float = 0.0
 var _hit_targets_this_attack: Array[Node] = []
 var _pending_spike_death: bool = false
+
+const CROUCH_TIME_REQUIRED: float = 2.0 # Seconds needed to hold crouch
+const FIREBALL_SCENE = preload("res://Scenes/fireball.tscn")
+
+var is_crouching: bool = false
+var crouch_hold_timer: float = 0.0
+var is_super_form: bool = false
 
 func _ready() -> void:
 	_ensure_references()
@@ -68,6 +77,18 @@ func _setup_fallback_inputs() -> void:
 		var ev2 := InputEventKey.new()
 		ev2.physical_keycode = KEY_K
 		InputMap.action_add_event("super_kick", ev2)
+	
+	if not InputMap.has_action("crouch"):
+		InputMap.add_action("crouch")
+		var ev3 := InputEventKey.new()
+		ev3.physical_keycode = KEY_S # Press S to crouch
+		InputMap.action_add_event("crouch", ev3)
+	if not InputMap.has_action("super_action"):
+		InputMap.add_action("super_action")
+		var ev4 := InputEventKey.new()
+		ev4.physical_keycode = KEY_E # Press E for Super Action
+		InputMap.action_add_event("super_action", ev4)
+		
 
 func _update_hitbox_facing() -> void:
 	if kick_hitbox and sprite:
@@ -130,6 +151,28 @@ func perform_super_kick() -> void:
 	else:
 		_on_attack_duration_finished()
 
+func perform_super_form_action() -> void:
+	if is_attacking or is_dashing or not is_super_form:
+		return
+
+	is_attacking = true
+	if sprite:
+		sprite.play("kick strong")
+
+	# Launch the fireball that was following the player
+	var facing_dir := -1.0 if (sprite and sprite.flip_h) else 1.0
+	if is_instance_valid(held_fireball):
+		held_fireball.launch(facing_dir)
+		held_fireball = null
+
+	# Wait for the kick animation to finish
+	await get_tree().create_timer(SUPER_KICK_DURATION).timeout
+
+	# Return to normal form
+	is_super_form = false
+	is_attacking = false
+	_update_movement_animation()
+
 func _check_existing_hitbox_overlaps() -> void:
 	if not kick_hitbox:
 		return
@@ -162,22 +205,29 @@ func _on_attack_duration_finished() -> void:
 func _update_movement_animation() -> void:
 	if is_attacking or sprite == null:
 		return
-	if is_dashing:
+	if is_crouching:
+		if sprite.animation != "crouch":
+			sprite.play("crouch")
+	elif is_dashing:
 		if sprite.animation != "rolling":
 			sprite.play("rolling")
 	elif not is_on_floor():
 		if velocity.y < 0:
-			if sprite.animation != "jumpup":
-				sprite.play("jumpup")
+			var jumpup := "super_jumpup" if is_super_form else "jumpup"
+			if sprite.animation != jumpup:
+				sprite.play(jumpup)
 		else:
-			if sprite.animation != "jumpdown":
-				sprite.play("jumpdown")
+			var jumpdown := "super_jumpdown" if is_super_form else "jumpdown"
+			if sprite.animation != jumpdown:
+				sprite.play(jumpdown)
 	elif absf(velocity.x) > 10.0:
-		if sprite.animation != "walk":
-			sprite.play("walk")
+		var super_walk := "super_walk" if is_super_form else "walk"
+		if sprite.animation != super_walk:
+			sprite.play(super_walk)
 	else:
-		if sprite.animation != "idle":
-			sprite.play("idle")
+		var idle_anim := "super_idle" if is_super_form else "idle"
+		if sprite.animation != idle_anim:
+			sprite.play(idle_anim)
 
 func take_damage(amount: int) -> void:
 	if is_invulnerable or current_health <= 0:
@@ -269,23 +319,47 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor() and not is_dashing:
 		velocity += get_gravity() * delta
 
-	# 3. Input Handling
+# 3. Input Handling
 	if not is_dashing and not is_attacking:
-		if Input.is_action_just_pressed("super_kick") and super_kick_timer <= 0.0:
-			perform_super_kick()
-		elif Input.is_action_just_pressed("kick") and can_kick:
-			perform_normal_kick()
-		elif Input.is_action_just_pressed("Dash") and can_dash:
-			start_dash()
-		elif Input.is_action_just_pressed("Jump") and is_on_floor():
-			velocity.y = JUMP_VELOCITY
+		# Check for Super Form Action FIRST
+		if is_super_form and Input.is_action_just_pressed("super_action"):
+			is_crouching = false
+			perform_super_form_action()
+		# Check for Crouching (only on floor, and not already super)
+		elif Input.is_action_pressed("crouch") and is_on_floor() and not is_super_form:
+			is_crouching = true
+			crouch_hold_timer += delta
+			if crouch_hold_timer >= CROUCH_TIME_REQUIRED:
+				is_crouching = false
+				is_super_form = true
+				crouch_hold_timer = 0.0
+				
+				# Spawn the fireball and make it follow the player
+				held_fireball = FIREBALL_SCENE.instantiate()
+				held_fireball.holder = self
+				held_fireball.direction = -1.0 if sprite.flip_h else 1.0
+				get_tree().current_scene.add_child(held_fireball)
+		else:
+			# Reset crouch if button is released early or player leaves floor
+			is_crouching = false
+			crouch_hold_timer = 0.0
+			
+			# Normal actions (only allowed when NOT crouching)
+			if Input.is_action_just_pressed("super_kick") and super_kick_timer <= 0.0:
+				perform_super_kick()
+			elif Input.is_action_just_pressed("kick") and can_kick:
+				perform_normal_kick()
+			elif Input.is_action_just_pressed("Dash") and can_dash:
+				start_dash()
+			elif Input.is_action_just_pressed("Jump") and is_on_floor():
+				velocity.y = JUMP_VELOCITY
 
 	# 4. Movement Logic
 	if is_dashing:
 		velocity.x = dash_direction * DASH_SPEED
 		velocity.y = 0
-	elif is_attacking:
-		# Decelerate horizontally during attack
+	elif is_attacking or is_crouching:
+		# Stop horizontal movement while attacking or charging crouch
 		velocity.x = move_toward(velocity.x, 0, SPEED * 2.0 * delta)
 	else:
 		var direction := Input.get_axis("Left", "Right")
@@ -293,6 +367,8 @@ func _physics_process(delta: float) -> void:
 			velocity.x = direction * SPEED
 			sprite.flip_h = (direction < 0)
 			_update_hitbox_facing()
+			if is_instance_valid(held_fireball):
+				held_fireball.direction = -1.0 if sprite.flip_h else 1.0
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
