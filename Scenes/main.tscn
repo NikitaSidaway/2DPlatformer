@@ -31,7 +31,6 @@ position = Vector2(234, 122)
 
 [node name="Camera2D" parent="." unique_id=1214668432 instance=ExtResource("4_jjvhh")]
 position = Vector2(240, 135)
-offset = Vector2(0, -100)
 
 [node name="AudioManager" parent="." unique_id=1453187201 instance=ExtResource("7_6bp64")]
 

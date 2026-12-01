@@ -38,6 +38,7 @@ func _ready() -> void:
 		hud.hide()
 	if pause_menu:
 		pause_menu.hide()
+		
 		if not pause_menu.main_menu_pressed.is_connected(_on_pause_main_menu_pressed):
 			pause_menu.main_menu_pressed.connect(_on_pause_main_menu_pressed)
 	
@@ -112,6 +113,7 @@ func _on_cutscene_finished(cutscene_node: Node) -> void:
 	player.show()
 	player.set_physics_process(true)
 	camera.position = player.position
+	camera.offset = Vector2(0, -80)
 	
 	# Ensure HUD is active and visible
 	_ensure_ui_nodes()
@@ -179,6 +181,7 @@ func _on_pause_main_menu_pressed() -> void:
 	player.reset_health()
 	player.position = Vector2(234, 122)
 	camera.position = Vector2(240, 135)
+	camera.offset = Vector2(0, 0)
 	
 	# Restore MainMenu inside UI
 	_clear_container(ui)

@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://c7k2h6x5m8y4w"]
 
-[ext_resource type="Script" path="res://Scenes/hud.gd" id="1_hudgd"]
+[ext_resource type="Script" uid="uid://dbfktjxtep77m" path="res://Scenes/hud.gd" id="1_hudgd"]
 [ext_resource type="Texture2D" uid="uid://btrjnw43txhcn" path="res://Sprites/UI/icon_kick.png" id="2_kick"]
 [ext_resource type="Texture2D" uid="uid://c8afti6mmqy4a" path="res://Sprites/UI/icon_super_kick.png" id="3_super"]
-[ext_resource type="FontFile" path="res://Fonts/Kenney_Mini.ttf" id="4_font"]
+[ext_resource type="FontFile" uid="uid://dpm1m0uphchu0" path="res://Fonts/Kenney_Mini.ttf" id="4_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.109804, 0.117647, 0.14902, 0.882353)
@@ -12,6 +12,14 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.27451, 0.301961, 0.376471, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
@@ -21,6 +29,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.27451, 0.301961, 0.376471, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
@@ -30,6 +42,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.27451, 0.301961, 0.376471, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 anti_aliasing = false
 
 [node name="HUD" type="CanvasLayer" unique_id=987123456]
@@ -60,12 +76,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
 text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -108,9 +124,9 @@ stretch_mode = 5
 
 [node name="KeyBadge" type="Label" parent="AbilityContainer/KickSlot/Margin/HBox" unique_id=987123477]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 8
-theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 text = "J"
 vertical_alignment = 1
 
@@ -143,6 +159,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -2.0
+offset_top = 1.0
+offset_right = -2.0
+offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -169,20 +189,20 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
 text = "4"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="KeyBadge" type="Label" parent="AbilityContainer/SuperKickSlot/Margin/HBox" unique_id=987123485]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 8
-theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 text = "K"
 vertical_alignment = 1
