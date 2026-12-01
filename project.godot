@@ -33,9 +33,9 @@ enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
 
 [gui]
 
-theme/default_font="res://Fonts/Kenney_Mini.ttf"
 theme/default_font_antialiasing=0
 theme/default_font_subpixel_positioning=0
+theme/default_font="res://Fonts/Kenney_Mini.ttf"
 
 [input]
 

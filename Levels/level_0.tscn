@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://lw1w8brqlgda" path="res://Sprites/Tiles/UndergroundTileDim-Sheet.png" id="5_g0qw3"]
 [ext_resource type="Texture2D" uid="uid://bbcwu6qlupocl" path="res://Sprites/Tiles/Spike.png" id="6_hyv8f"]
 [ext_resource type="Texture2D" uid="uid://cltcklt63fu3a" path="res://Sprites/Tiles/PoisonedGrass-Sheet.png" id="7_6q0gy"]
+[ext_resource type="PackedScene" uid="uid://c3w8k2n7p5q4m" path="res://Scenes/camera_wall.tscn" id="8_camwall"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d3n4i"]
 texture = ExtResource("1_o6pxs")
@@ -333,6 +334,14 @@ sources/4 = SubResource("TileSetAtlasSource_06610")
 sources/5 = SubResource("TileSetAtlasSource_jtp5a")
 sources/6 = SubResource("TileSetAtlasSource_0r42s")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_75g3n"]
+resource_local_to_scene = true
+size = Vector2(32, 400)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5ohqh"]
+resource_local_to_scene = true
+size = Vector2(600, 32)
+
 [node name="Level0" type="Node2D" unique_id=707927320]
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=4914872]
@@ -340,4 +349,40 @@ tile_map_data = PackedByteArray("AAAHAAwABAACAAAAAAAJAAwABAACAAAAAAALAAwABAACAAA
 tile_set = SubResource("TileSet_msmxf")
 
 [node name="Enemy" parent="." unique_id=2117868918 instance=ExtResource("2_enemy")]
-position = Vector2(640, 160)
+position = Vector2(464, 176)
+
+[node name="LeftCameraWall" parent="." unique_id=135257739 instance=ExtResource("8_camwall")]
+position = Vector2(-8, 88)
+
+[node name="CollisionShape2D" parent="LeftCameraWall" index="0"]
+shape = SubResource("RectangleShape2D_75g3n")
+
+[node name="EditorVisual" parent="LeftCameraWall" index="1"]
+offset_top = -200.0
+offset_bottom = 200.0
+
+[node name="EdgeIndicator" parent="LeftCameraWall/EditorVisual" index="0"]
+offset_bottom = 400.0
+
+[node name="BottomCameraWall" parent="." unique_id=1732936214 instance=ExtResource("8_camwall")]
+position = Vector2(256, 264)
+block_side = 3
+
+[node name="CollisionShape2D" parent="BottomCameraWall" index="0"]
+shape = SubResource("RectangleShape2D_5ohqh")
+
+[node name="EditorVisual" parent="BottomCameraWall" index="1"]
+offset_left = -300.0
+offset_top = -16.0
+offset_right = 300.0
+offset_bottom = 16.0
+color = Color(0.95, 0.25, 0.35, 0.28)
+
+[node name="EdgeIndicator" parent="BottomCameraWall/EditorVisual" index="0"]
+offset_left = 0.0
+offset_right = 600.0
+offset_bottom = 3.0
+color = Color(1, 0.3, 0.4, 0.9)
+
+[editable path="LeftCameraWall"]
+[editable path="BottomCameraWall"]

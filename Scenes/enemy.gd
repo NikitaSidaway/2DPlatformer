@@ -78,9 +78,9 @@ func die() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	if detection_area:
-		detection_area.monitoring = false
+		detection_area.set_deferred("monitoring", false)
 	if attack_area:
-		attack_area.monitoring = false
+		attack_area.set_deferred("monitoring", false)
 		
 	# Death fade effect then queue_free
 	if sprite:

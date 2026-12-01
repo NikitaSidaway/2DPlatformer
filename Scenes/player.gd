@@ -193,6 +193,7 @@ func take_damage(amount: int) -> void:
 func start_invulnerability() -> void:
 	_ensure_references()
 	is_invulnerable = true
+	var tree := get_tree()
 	
 	if sprite:
 		var tween := create_tween()
@@ -205,14 +206,12 @@ func start_invulnerability() -> void:
 			)
 		else:
 			sprite.modulate = Color(1.0, 0.2, 0.2, 0.6)
-			var tree := get_tree()
 			if tree:
 				tree.create_timer(0.18).timeout.connect(func():
 					if is_instance_valid(sprite):
 						sprite.modulate = Color.WHITE
 				)
 	
-	var tree := get_tree()
 	if tree:
 		tree.create_timer(invulnerability_duration).timeout.connect(func():
 			is_invulnerable = false
@@ -229,6 +228,8 @@ func reset_health() -> void:
 	is_attacking = false
 	can_kick = true
 	super_kick_timer = 0.0
+	if kick_hitbox:
+		kick_hitbox.set_deferred("monitoring", false)
 	super_kick_cooldown_updated.emit(0.0, SUPER_KICK_COOLDOWN)
 	if is_instance_valid(sprite):
 		sprite.modulate = Color.WHITE

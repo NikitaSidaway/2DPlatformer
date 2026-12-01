@@ -14,6 +14,12 @@ extends Node2D
 @export var menu_music: AudioStreamOggVorbis = preload("res://Music/MainMenuMusic.ogg")
 @export var unsettling_music: AudioStreamOggVorbis = preload("res://Music/MidEvil.ogg")
 
+@export var camera_follow_speed_x: float = 18.0
+@export var camera_follow_speed_y_grounded: float = 4.0
+@export var camera_follow_speed_y_airborne: float = 1.5
+
+const CameraWallScript = preload("res://Scenes/camera_wall.gd")
+
 var cutscene_scene: PackedScene = preload("res://Scenes/cutscene.tscn")
 var level_0_scene: PackedScene = preload("res://Levels/level_0.tscn")
 var main_menu_scene: PackedScene = preload("res://main_menu.tscn")
@@ -21,6 +27,10 @@ var hud_scene: PackedScene = preload("res://Scenes/hud.tscn")
 var pause_menu_scene: PackedScene = preload("res://Scenes/pause_menu.tscn")
 
 func _ready() -> void:
+	# Ensure Camera2D built-in smoothing does not conflict with custom split-axis smoothing
+	if is_instance_valid(camera):
+		camera.position_smoothing_enabled = false
+	
 	# 1. Disable player movement and hide sprite during initial menu phase
 	if is_instance_valid(player):
 		player.hide()
@@ -66,10 +76,150 @@ func _connect_main_menu_if_present() -> void:
 		if main_menu.has_signal("play_pressed") and not main_menu.play_pressed.is_connected(_on_play_pressed):
 			main_menu.play_pressed.connect(_on_play_pressed)
 
-func _physics_process(_delta: float) -> void:
-	# Smoothly track player with camera during gameplay (only when unpaused and visible)
+func _physics_process(delta: float) -> void:
+	# Smoothly track player with split-axis camera during gameplay (only when unpaused and visible)
 	if is_instance_valid(player) and player.visible and not get_tree().paused:
-		camera.position = camera.position.lerp(player.position, 0.1)
+		_update_camera(delta)
+
+func _get_viewport_half_size() -> Vector2:
+	var vp_size := get_viewport_rect().size
+	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
+		vp_size = Vector2(
+			float(ProjectSettings.get_setting("display/window/size/viewport_width", 480)),
+			float(ProjectSettings.get_setting("display/window/size/viewport_height", 270))
+		)
+	var zoom := camera.zoom if is_instance_valid(camera) else Vector2.ONE
+	if zoom.x <= 0.0:
+		zoom.x = 1.0
+	if zoom.y <= 0.0:
+		zoom.y = 1.0
+	return (vp_size / zoom) * 0.5
+
+func _update_camera(delta: float) -> void:
+	if not is_instance_valid(camera) or not is_instance_valid(player):
+		return
+
+	var weight_x := 1.0 - exp(-camera_follow_speed_x * delta)
+	var y_speed := camera_follow_speed_y_grounded if player.is_on_floor() else camera_follow_speed_y_airborne
+	var weight_y := 1.0 - exp(-y_speed * delta)
+
+	var curr_pos := camera.position
+	var next_x := lerpf(curr_pos.x, player.position.x, weight_x)
+	var next_y := lerpf(curr_pos.y, player.position.y, weight_y)
+
+	camera.position = _apply_camera_walls(curr_pos, Vector2(next_x, next_y))
+
+func _snap_camera_to_player() -> void:
+	if not is_instance_valid(camera) or not is_instance_valid(player):
+		return
+	camera.position = _apply_camera_walls(player.position, player.position)
+
+func _constrain_axis_to_wall(curr_edge: float, next_edge: float, delta_axis: float, boundary: float, margin: float, is_min_bound: bool) -> float:
+	if is_min_bound:
+		var dist := curr_edge - boundary
+		if dist <= 0.0:
+			return maxf(next_edge, boundary)
+		if margin > 0.0 and dist < margin and delta_axis < 0.0:
+			return maxf(curr_edge + delta_axis * (dist / margin), boundary)
+		return maxf(next_edge, boundary)
+	else:
+		var dist := boundary - curr_edge
+		if dist <= 0.0:
+			return minf(next_edge, boundary)
+		if margin > 0.0 and dist < margin and delta_axis > 0.0:
+			return minf(curr_edge + delta_axis * (dist / margin), boundary)
+		return minf(next_edge, boundary)
+
+func _apply_camera_walls(curr_pos: Vector2, next_pos: Vector2) -> Vector2:
+	var tree := get_tree()
+	if tree == null or not is_instance_valid(camera):
+		return next_pos
+
+	var walls := tree.get_nodes_in_group("camera_walls")
+	if walls.is_empty():
+		return next_pos
+
+	var half_view := _get_viewport_half_size()
+	var offset := camera.offset
+
+	var curr_screen := curr_pos + offset
+	var next_screen := next_pos + offset
+	var dx := next_screen.x - curr_screen.x
+	var dy := next_screen.y - curr_screen.y
+
+	var span_top := minf(curr_screen.y, next_screen.y) - half_view.y
+	var span_bottom := maxf(curr_screen.y, next_screen.y) + half_view.y
+	var span_left := minf(curr_screen.x, next_screen.x) - half_view.x
+	var span_right := maxf(curr_screen.x, next_screen.x) + half_view.x
+
+	for node in walls:
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		if not node.has_method("get_world_rect"):
+			continue
+
+		var wall_rect: Rect2 = node.get_world_rect()
+		var side: int = int(node.get("block_side"))
+		var margin: float = maxf(0.0, float(node.get("deceleration_margin")))
+
+		match side:
+			CameraWallScript.BlockSide.LEFT:
+				if span_bottom <= wall_rect.position.y or span_top >= wall_rect.end.y:
+					continue
+				if curr_screen.x < wall_rect.position.x:
+					continue
+				next_screen.x = _constrain_axis_to_wall(
+					curr_screen.x - half_view.x,
+					next_screen.x - half_view.x,
+					dx,
+					wall_rect.end.x,
+					margin,
+					true
+				) + half_view.x
+
+			CameraWallScript.BlockSide.RIGHT:
+				if span_bottom <= wall_rect.position.y or span_top >= wall_rect.end.y:
+					continue
+				if curr_screen.x > wall_rect.end.x:
+					continue
+				next_screen.x = _constrain_axis_to_wall(
+					curr_screen.x + half_view.x,
+					next_screen.x + half_view.x,
+					dx,
+					wall_rect.position.x,
+					margin,
+					false
+				) - half_view.x
+
+			CameraWallScript.BlockSide.TOP:
+				if span_right <= wall_rect.position.x or span_left >= wall_rect.end.x:
+					continue
+				if curr_screen.y < wall_rect.position.y:
+					continue
+				next_screen.y = _constrain_axis_to_wall(
+					curr_screen.y - half_view.y,
+					next_screen.y - half_view.y,
+					dy,
+					wall_rect.end.y,
+					margin,
+					true
+				) + half_view.y
+
+			CameraWallScript.BlockSide.BOTTOM:
+				if span_right <= wall_rect.position.x or span_left >= wall_rect.end.x:
+					continue
+				if curr_screen.y > wall_rect.end.y:
+					continue
+				next_screen.y = _constrain_axis_to_wall(
+					curr_screen.y + half_view.y,
+					next_screen.y + half_view.y,
+					dy,
+					wall_rect.position.y,
+					margin,
+					false
+				) - half_view.y
+
+	return next_screen - offset
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Pause toggle during active gameplay (only when player is active/visible, not in MainMenu or Cutscene)
@@ -112,8 +262,8 @@ func _on_cutscene_finished(cutscene_node: Node) -> void:
 	# Activate Player and sync Camera position
 	player.show()
 	player.set_physics_process(true)
-	camera.position = player.position
 	camera.offset = Vector2(0, -80)
+	_snap_camera_to_player()
 	
 	# Ensure HUD is active and visible
 	_ensure_ui_nodes()
@@ -137,8 +287,8 @@ func _on_super_kick_cooldown_updated(time_left: float, total_cooldown: float) ->
 		hud.update_super_kick_cooldown(time_left, total_cooldown)
 
 func _on_player_died() -> void:
-	# Cleanly reset level and player state
-	_restart_gameplay()
+	# Defer restart until after physics queries finish flushing
+	_restart_gameplay.call_deferred()
 
 func _restart_gameplay() -> void:
 	# Clear and recreate level in LevelHolder
@@ -149,7 +299,7 @@ func _restart_gameplay() -> void:
 	# Reset player position, health, and camera
 	player.position = Vector2(234, 122)
 	player.reset_health()
-	camera.position = player.position
+	_snap_camera_to_player()
 	
 	_ensure_ui_nodes()
 	if is_instance_valid(hud):
