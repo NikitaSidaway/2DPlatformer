@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://c7k2h6x5m8y4w" path="res://Scenes/hud.tscn" id="5_hudsc"]
 [ext_resource type="PackedScene" uid="uid://c6y7n4t2q5m1w" path="res://Scenes/pause_menu.tscn" id="6_pause_menu"]
 [ext_resource type="PackedScene" uid="uid://uw8en44fa2ec" path="res://Scenes/audio_manager.tscn" id="7_6bp64"]
+[ext_resource type="PackedScene" path="res://Scenes/death_menu.tscn" id="8_death_menu"]
 
 [node name="Main" type="Node2D" unique_id=83157939]
 process_mode = 3
@@ -23,6 +24,8 @@ layout_mode = 1
 visible = false
 
 [node name="PauseMenu" parent="." unique_id=987123460 instance=ExtResource("6_pause_menu")]
+
+[node name="DeathMenu" parent="." instance=ExtResource("8_death_menu")]
 
 [node name="LevelHolder" parent="." unique_id=1515068165 instance=ExtResource("2_8gbba")]
 

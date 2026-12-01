@@ -6,6 +6,7 @@ extends Node2D
 @onready var camera: Camera2D = $Camera2D
 @onready var hud: CanvasLayer = $HUD
 @onready var pause_menu: CanvasLayer = $PauseMenu
+@onready var death_menu: CanvasLayer = $DeathMenu
 
 @onready var music_player: AudioStreamPlayer = $AudioManager/MusicPlayer
 @onready var sfx_player: AudioStreamPlayer2D = $AudioManager/SFXPlayer
@@ -17,16 +18,24 @@ extends Node2D
 @export var camera_follow_speed_x: float = 18.0
 @export var camera_follow_speed_y_grounded: float = 4.0
 @export var camera_follow_speed_y_airborne: float = 1.5
+@export var camera_follow_speed_y_falling: float = 6.0
+@export var camera_y_speed_blend_rate: float = 12.0
 
 const CameraWallScript = preload("res://Scenes/camera_wall.gd")
+
+var _current_y_speed: float = 4.0
 
 var cutscene_scene: PackedScene = preload("res://Scenes/cutscene.tscn")
 var level_0_scene: PackedScene = preload("res://Levels/level_0.tscn")
 var main_menu_scene: PackedScene = preload("res://main_menu.tscn")
 var hud_scene: PackedScene = preload("res://Scenes/hud.tscn")
 var pause_menu_scene: PackedScene = preload("res://Scenes/pause_menu.tscn")
+var death_menu_scene: PackedScene = preload("res://Scenes/death_menu.tscn")
 
 func _ready() -> void:
+	# Run physics camera update after Player.move_and_slide() (priority 0) to prevent 1-frame lag/jitter
+	process_physics_priority = 1
+	_current_y_speed = camera_follow_speed_y_grounded
 	# Ensure Camera2D built-in smoothing does not conflict with custom split-axis smoothing
 	if is_instance_valid(camera):
 		camera.position_smoothing_enabled = false
@@ -51,6 +60,12 @@ func _ready() -> void:
 		
 		if not pause_menu.main_menu_pressed.is_connected(_on_pause_main_menu_pressed):
 			pause_menu.main_menu_pressed.connect(_on_pause_main_menu_pressed)
+	if death_menu:
+		death_menu.hide()
+		if not death_menu.respawn_pressed.is_connected(_on_death_respawn_pressed):
+			death_menu.respawn_pressed.connect(_on_death_respawn_pressed)
+		if not death_menu.main_menu_pressed.is_connected(_on_pause_main_menu_pressed):
+			death_menu.main_menu_pressed.connect(_on_pause_main_menu_pressed)
 	
 	if menu_music:
 		play_music(menu_music)
@@ -69,6 +84,11 @@ func _ensure_ui_nodes() -> void:
 			pause_menu = $PauseMenu
 		elif ui.has_node("PauseMenu"):
 			pause_menu = ui.get_node("PauseMenu")
+	if death_menu == null:
+		if has_node("DeathMenu"):
+			death_menu = $DeathMenu
+		elif ui.has_node("DeathMenu"):
+			death_menu = ui.get_node("DeathMenu")
 
 func _connect_main_menu_if_present() -> void:
 	if ui.has_node("MainMenu"):
@@ -100,8 +120,12 @@ func _update_camera(delta: float) -> void:
 		return
 
 	var weight_x := 1.0 - exp(-camera_follow_speed_x * delta)
-	var y_speed := camera_follow_speed_y_grounded if player.is_on_floor() else camera_follow_speed_y_airborne
-	var weight_y := 1.0 - exp(-y_speed * delta)
+	var target_y_speed := camera_follow_speed_y_grounded
+	if not player.is_on_floor():
+		target_y_speed = camera_follow_speed_y_falling if player.velocity.y > 20.0 else camera_follow_speed_y_airborne
+	# Smoothly blend vertical tracking speed to avoid abrupt snaps when falling/landing
+	_current_y_speed = move_toward(_current_y_speed, target_y_speed, camera_y_speed_blend_rate * delta)
+	var weight_y := 1.0 - exp(-_current_y_speed * delta)
 
 	var curr_pos := camera.position
 	var next_x := lerpf(curr_pos.x, player.position.x, weight_x)
@@ -112,6 +136,7 @@ func _update_camera(delta: float) -> void:
 func _snap_camera_to_player() -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(player):
 		return
+	_current_y_speed = camera_follow_speed_y_grounded
 	camera.position = _apply_camera_walls(player.position, player.position)
 
 func _constrain_axis_to_wall(curr_edge: float, next_edge: float, delta_axis: float, boundary: float, margin: float, is_min_bound: bool) -> float:
@@ -238,6 +263,8 @@ func _on_play_pressed() -> void:
 		hud.hide()
 	if pause_menu:
 		pause_menu.hide()
+	if death_menu:
+		death_menu.hide()
 		
 	# Clear Main Menu UI
 	_clear_container(ui)
@@ -272,6 +299,8 @@ func _on_cutscene_finished(cutscene_node: Node) -> void:
 		hud.update_health(player.current_health, player.max_health)
 	if pause_menu:
 		pause_menu.hide()
+	if death_menu:
+		death_menu.hide()
 	
 	if unsettling_music:
 		play_music(unsettling_music)
@@ -287,8 +316,26 @@ func _on_super_kick_cooldown_updated(time_left: float, total_cooldown: float) ->
 		hud.update_super_kick_cooldown(time_left, total_cooldown)
 
 func _on_player_died() -> void:
-	# Defer restart until after physics queries finish flushing
-	_restart_gameplay.call_deferred()
+	# Defer showing DeathMenu until after physics queries finish flushing
+	_show_death_menu.call_deferred()
+
+func _show_death_menu() -> void:
+	_ensure_ui_nodes()
+	if is_instance_valid(pause_menu):
+		pause_menu.hide()
+	if is_instance_valid(death_menu) and death_menu.has_method("open_menu"):
+		death_menu.open_menu()
+	else:
+		_restart_gameplay()
+
+func _on_death_respawn_pressed() -> void:
+	var tree := get_tree()
+	if tree:
+		tree.paused = false
+	_ensure_ui_nodes()
+	if is_instance_valid(death_menu):
+		death_menu.hide()
+	_restart_gameplay()
 
 func _restart_gameplay() -> void:
 	# Clear and recreate level in LevelHolder
@@ -298,6 +345,7 @@ func _restart_gameplay() -> void:
 	
 	# Reset player position, health, and camera
 	player.position = Vector2(234, 122)
+	player.velocity = Vector2.ZERO
 	player.reset_health()
 	_snap_camera_to_player()
 	
@@ -317,6 +365,8 @@ func _on_pause_main_menu_pressed() -> void:
 	_ensure_ui_nodes()
 	if is_instance_valid(pause_menu):
 		pause_menu.hide()
+	if is_instance_valid(death_menu):
+		death_menu.hide()
 	if is_instance_valid(hud):
 		hud.hide()
 		if hud.has_method("reset_cooldowns"):

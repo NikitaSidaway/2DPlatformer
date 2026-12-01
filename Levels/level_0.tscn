@@ -270,8 +270,10 @@ texture = ExtResource("5_g0qw3")
 texture = ExtResource("6_hyv8f")
 0:1/0 = 0
 0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(0, -8, 8, 8, -8, 8)
+0:1/0/custom_data_0 = true
 1:1/0 = 0
 1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(0, -8, 8, 8, -8, 8)
+1:1/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0r42s"]
 texture = ExtResource("7_6q0gy")
@@ -326,6 +328,8 @@ texture = ExtResource("7_6q0gy")
 
 [sub_resource type="TileSet" id="TileSet_msmxf"]
 physics_layer_0/collision_layer = 1
+custom_data_layer_0/name = "is_spike"
+custom_data_layer_0/type = 1
 sources/0 = SubResource("TileSetAtlasSource_d3n4i")
 sources/1 = SubResource("TileSetAtlasSource_hp07x")
 sources/2 = SubResource("TileSetAtlasSource_tbs4p")
@@ -349,7 +353,7 @@ tile_map_data = PackedByteArray("AAAHAAwABAACAAAAAAAJAAwABAACAAAAAAALAAwABAACAAA
 tile_set = SubResource("TileSet_msmxf")
 
 [node name="Enemy" parent="." unique_id=2117868918 instance=ExtResource("2_enemy")]
-position = Vector2(464, 176)
+position = Vector2(688, 48)
 
 [node name="LeftCameraWall" parent="." unique_id=135257739 instance=ExtResource("8_camwall")]
 position = Vector2(-8, 88)
@@ -365,7 +369,7 @@ offset_bottom = 200.0
 offset_bottom = 400.0
 
 [node name="BottomCameraWall" parent="." unique_id=1732936214 instance=ExtResource("8_camwall")]
-position = Vector2(256, 264)
+position = Vector2(256, 304)
 block_side = 3
 
 [node name="CollisionShape2D" parent="BottomCameraWall" index="0"]

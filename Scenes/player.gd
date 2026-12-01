@@ -40,6 +40,7 @@ var super_kick_timer: float = 0.0
 var _current_attack_damage: int = 0
 var _current_attack_knockback: float = 0.0
 var _hit_targets_this_attack: Array[Node] = []
+var _pending_spike_death: bool = false
 
 func _ready() -> void:
 	_ensure_references()
@@ -225,6 +226,7 @@ func reset_health() -> void:
 	_ensure_references()
 	current_health = max_health
 	is_invulnerable = false
+	_pending_spike_death = false
 	is_attacking = false
 	can_kick = true
 	super_kick_timer = 0.0
@@ -296,3 +298,41 @@ func _physics_process(delta: float) -> void:
 
 	_update_movement_animation()
 	move_and_slide()
+	_check_spike_collisions()
+
+func _check_spike_collisions() -> void:
+	if _pending_spike_death or current_health <= 0:
+		return
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var collider := collision.get_collider()
+		if collider is TileMapLayer:
+			var tile_map := collider as TileMapLayer
+			var hit_spike := false
+			if tile_map.has_method("get_coords_for_body_rid"):
+				var rid_cell := tile_map.get_coords_for_body_rid(collision.get_collider_rid())
+				if _is_spike_cell(tile_map, rid_cell):
+					hit_spike = true
+			if not hit_spike:
+				var sample_pos := collision.get_position() - collision.get_normal() * 2.0
+				var sample_cell := tile_map.local_to_map(tile_map.to_local(sample_pos))
+				hit_spike = _is_spike_cell(tile_map, sample_cell)
+			if hit_spike:
+				_pending_spike_death = true
+				is_invulnerable = false
+				take_damage.call_deferred(max_health)
+				return
+
+func _is_spike_cell(tile_map: TileMapLayer, cell: Vector2i) -> bool:
+	var source_id := tile_map.get_cell_source_id(cell)
+	if source_id == -1:
+		return false
+	var tile_data := tile_map.get_cell_tile_data(cell)
+	if tile_data and tile_map.tile_set and tile_map.tile_set.get_custom_data_layer_by_name("is_spike") != -1:
+		if bool(tile_data.get_custom_data("is_spike")):
+			return true
+	if tile_map.tile_set:
+		var source := tile_map.tile_set.get_source(source_id)
+		if source is TileSetAtlasSource and source.texture:
+			return source.texture.resource_path.ends_with("Spike.png")
+	return false
