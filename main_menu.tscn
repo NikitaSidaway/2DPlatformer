@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bn1huwmm03fd"]
 
 [ext_resource type="Script" uid="uid://ccuqswmuslajg" path="res://main_menu.gd" id="1_06t4h"]
-[ext_resource type="Texture2D" uid="uid://dkxgi1b3claar" path="res://Sprites/pixil-frame-0 (4).png" id="2_7vrkn"]
+[ext_resource type="Texture2D" uid="uid://cacssyhkva1ck" path="res://Sprites/untitled@1x.png" id="2_7vrkn"]
 
 [node name="MainMenu" type="Control" unique_id=841229817]
 layout_mode = 3
@@ -28,7 +28,7 @@ offset_top = 166.0
 offset_right = 409.0
 offset_bottom = 225.0
 
-[node name="PixilFrame0(4)" type="Sprite2D" parent="." unique_id=63049418]
+[node name="Untitled_1x" type="Sprite2D" parent="." unique_id=1230337307]
 position = Vector2(240, 135)
 texture = ExtResource("2_7vrkn")
 

@@ -91,6 +91,7 @@ size = Vector2(17, 20)
 size = Vector2(22, 18)
 
 [node name="Player" type="CharacterBody2D" unique_id=1409409927 groups=["player"]]
+collision_layer = 4
 script = ExtResource("1_cvnsp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=151021854]
@@ -106,7 +107,7 @@ shape = SubResource("RectangleShape2D_81kxy")
 [node name="KickHitbox" type="Area2D" parent="." unique_id=987123470]
 position = Vector2(24, -10)
 collision_layer = 0
-collision_mask = 1
+collision_mask = 3
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="KickHitbox" unique_id=987123471]

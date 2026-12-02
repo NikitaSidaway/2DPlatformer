@@ -49,6 +49,7 @@ shape = SubResource("RectangleShape2D_msmxf")
 
 [node name="DetectionArea" type="Area2D" parent="." unique_id=2147247506]
 collision_layer = 0
+collision_mask = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=2147247507]
 position = Vector2(0, -14)
@@ -56,6 +57,7 @@ shape = SubResource("CircleShape2D_detect")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=2147247508]
 collision_layer = 0
+collision_mask = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=2147247509]
 position = Vector2(0, -14)

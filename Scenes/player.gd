@@ -9,7 +9,7 @@ signal super_kick_cooldown_updated(time_left: float, total_cooldown: float)
 @onready var kick_hitbox: Area2D = $KickHitbox
 
 const SPEED = 192
-const JUMP_VELOCITY = -256
+const JUMP_VELOCITY = -280
 const DASH_SPEED = 400
 const DASH_DURATION = 0.2 
 const DASH_COOLDOWN = 0.5 
@@ -298,30 +298,52 @@ func _physics_process(delta: float) -> void:
 
 	_update_movement_animation()
 	move_and_slide()
+	if is_attacking:
+		_check_existing_hitbox_overlaps()
 	_check_spike_collisions()
 
 func _check_spike_collisions() -> void:
 	if _pending_spike_death or current_health <= 0:
 		return
+		
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
 		var collider := collision.get_collider()
 		if collider is TileMapLayer:
-			var tile_map := collider as TileMapLayer
-			var hit_spike := false
-			if tile_map.has_method("get_coords_for_body_rid"):
-				var rid_cell := tile_map.get_coords_for_body_rid(collision.get_collider_rid())
-				if _is_spike_cell(tile_map, rid_cell):
-					hit_spike = true
-			if not hit_spike:
-				var sample_pos := collision.get_position() - collision.get_normal() * 2.0
-				var sample_cell := tile_map.local_to_map(tile_map.to_local(sample_pos))
-				hit_spike = _is_spike_cell(tile_map, sample_cell)
-			if hit_spike:
+			pass
+
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var tile_maps: Array[TileMapLayer] = []
+	_collect_tile_maps(tree.root, tile_maps)
+	if tile_maps.is_empty():
+		return
+
+	# Sample points inside the player's 17x20 body box (offset (0..17, -20..0) from global_position)
+	var sample_offsets: Array[Vector2] = [
+		Vector2(2.0, -2.0),
+		Vector2(8.5, -2.0),
+		Vector2(15.0, -2.0),
+		Vector2(8.5, -10.0),
+		Vector2(2.0, -18.0),
+		Vector2(15.0, -18.0),
+	]
+	for tile_map in tile_maps:
+		for offset in sample_offsets:
+			var world_pt := global_position + offset
+			var cell := tile_map.local_to_map(tile_map.to_local(world_pt))
+			if _is_spike_cell(tile_map, cell):
 				_pending_spike_death = true
 				is_invulnerable = false
 				take_damage.call_deferred(max_health)
 				return
+
+func _collect_tile_maps(node: Node, out: Array[TileMapLayer]) -> void:
+	for child in node.get_children():
+		if child is TileMapLayer:
+			out.append(child as TileMapLayer)
+		_collect_tile_maps(child, out)
 
 func _is_spike_cell(tile_map: TileMapLayer, cell: Vector2i) -> bool:
 	var source_id := tile_map.get_cell_source_id(cell)

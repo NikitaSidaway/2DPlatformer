@@ -61,7 +61,5 @@ func _on_main_menu_pressed() -> void:
 	main_menu_pressed.emit()
 
 func _on_quit_pressed() -> void:
-	quit_pressed.emit()
-	var tree := get_tree()
-	if tree:
-		tree.quit()
+	# Disabled for Tech Fair build (button remains visible)
+	pass

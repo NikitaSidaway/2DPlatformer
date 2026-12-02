@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://c6y7n4t2q5m1w" path="res://Scenes/pause_menu.tscn" id="6_pause_menu"]
 [ext_resource type="PackedScene" uid="uid://uw8en44fa2ec" path="res://Scenes/audio_manager.tscn" id="7_6bp64"]
 [ext_resource type="PackedScene" path="res://Scenes/death_menu.tscn" id="8_death_menu"]
+[ext_resource type="PackedScene" path="res://Scenes/boss_ui.tscn" id="9_boss_ui"]
+[ext_resource type="PackedScene" path="res://Scenes/win_menu.tscn" id="10_win_menu"]
 
 [node name="Main" type="Node2D" unique_id=83157939]
 process_mode = 3
@@ -25,16 +27,24 @@ visible = false
 
 [node name="PauseMenu" parent="." unique_id=987123460 instance=ExtResource("6_pause_menu")]
 
-[node name="DeathMenu" parent="." instance=ExtResource("8_death_menu")]
+[node name="DeathMenu" parent="." unique_id=435163367 instance=ExtResource("8_death_menu")]
+
+[node name="WinMenu" parent="." unique_id=214516306 instance=ExtResource("10_win_menu")]
+
+[node name="BossUI" parent="." unique_id=939535239 instance=ExtResource("9_boss_ui")]
 
 [node name="LevelHolder" parent="." unique_id=1515068165 instance=ExtResource("2_8gbba")]
 
 [node name="Player" parent="." unique_id=1409409927 instance=ExtResource("3_jjvhh")]
 position = Vector2(234, 122)
+collision_layer = 1
 
 [node name="Camera2D" parent="." unique_id=1214668432 instance=ExtResource("4_jjvhh")]
 position = Vector2(240, 135)
 
 [node name="AudioManager" parent="." unique_id=1453187201 instance=ExtResource("7_6bp64")]
+
+[node name="MusicPlayer" parent="AudioManager" index="0" unique_id=1028662989]
+volume_db = 20.656
 
 [editable path="AudioManager"]
